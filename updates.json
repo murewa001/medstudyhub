@@ -7,6 +7,12 @@
     "expires": "2026-12-04T10:00:00"
   },
   {
+    "id": "2026-12-02-short3",
+    "date": "2026-12-02",
+    "title": "New: 3 short answer sets per anatomy topic",
+    "body": "Upper Limb, Lower Limb, Thorax, Abdomen, Pelvis & Perineum, Head & Neck, Neuroanatomy, Histology and Embryology now each have 3 sets of 50 short questions. Pelvis & Perineum is now separate from Abdomen. The Steeplechase also has a Previous spot button."
+  },
+  {
     "id": "2026-11-22-viva",
     "date": "2026-11-22",
     "title": "New: Viva practice",
