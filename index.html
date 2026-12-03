@@ -916,7 +916,7 @@ function renderRun(){
   if(M.grid){ grid = '<div class="mgrid">'+M.qs.map((x,i)=>{ const done = x.type==="tf" ? M.ans[i].some(v=>v!==null) : M.ans[i]!==null; return '<button type="button" data-f="mgo" data-i="'+i+'" class="'+(done?'done ':'')+(i===M.i?'cur':'')+'">'+(i+1)+'</button>'; }).join("")+'</div>'; }
   $("mockBody").innerHTML = '<div class="mwrap"><div class="mq"><div class="qn">Question '+(M.i+1)+' of '+n+' · '+esc(t.title)+'</div><div class="stem">'+esc(q.stem)+'</div>'+body+'</div>'+
     '<div class="mnav"><button class="pbtn sec" type="button" data-f="mprev"'+(M.i?'':' disabled')+'>← Previous</button>'+
-    (M.practice && !chk ? '<button class="pbtn" type="button" data-f="mcheck">Check answer</button>' : '<button class="pbtn sec" type="button" data-f="mnext"'+(M.i<n-1?'':' disabled')+'>Next →</button>')+'</div>'+
+    (M.practice && !chk ? '<button class="pbtn" type="button" data-f="mcheck">Check answer</button>' : (M.i<n-1 ? '<button class="pbtn sec" type="button" data-f="mnext">Next →</button>' : '<button class="pbtn" type="button" data-f="mfinish">Finish and see result ✓</button>'))+'</div>'+
     '<div style="margin-top:10px;display:flex;gap:8px"><button class="sbtn alt" type="button" data-f="mgrid">'+(M.grid?'Hide':'Show')+' question list</button><button class="sbtn alt" type="button" data-f="mrep">⚑ Report a mistake</button></div>'+grid+'</div>';
   $("mockTitle").textContent = M.title;
   $("tmr").hidden = !M.end; if(M.end) tick();
@@ -938,7 +938,10 @@ function finishRun(auto){
   if(M.kind==="mock"){ st.mock++; st.best = Math.max(st.best, pct); } write("bchhub_stats", st);
   const used = fmt(Date.now()-M.t0);
   const trs = Object.keys(per).map(id=>'<tr><td>'+esc(tById(id).title)+'</td><td>'+per[id].r+' / '+per[id].t+'</td><td>'+Math.round(100*per[id].r/per[id].t)+'%</td></tr>').join("");
-  const mlist = missed.map(q=>{ let ans = ''; if(q.type==="tf") ans = q.opts.map(o=>'<div class="mexp">'+esc(o.t)+' <b>('+(o.a?'True':'False')+')</b>'+(o.e?' '+esc(o.e):'')+'</div>').join(""); else ans = '<div class="mexp"><b>Answer:</b> '+esc(q.opts[q.a])+(q.e?'<br>'+esc(q.e):'')+'</div>';
+  const mlist = M.qs.map((q,i)=>({q:q,a:M.ans[i],i:i})).filter(x=>missed.indexOf(x.q)>=0).map(x=>{ const q=x.q, a=x.a; let ans='';
+    if(q.type==="tf") ans = q.opts.map((o,k)=>{ const mine=a[k], right=(mine===o.a), cls=mine===null?' bad':(right?' ok':' bad'); const you=mine===null?'not answered':(mine?'True':'False');
+      return '<div class="mopt'+cls+'"><span class="tx">'+esc(o.t)+'<div class="mexp">You said: <b>'+you+'</b>. Correct: <b>'+(o.a?'True':'False')+'</b>.'+(o.e?' '+esc(o.e):'')+'</div></span></div>'; }).join("");
+    else ans = q.opts.map((o,k)=>{ const cls = k===q.a?' ok':(a===k?' bad':''); const tag = k===q.a?' <b>(correct answer)</b>':(a===k?' <b>(your answer)</b>':''); return '<div class="mopt'+cls+'"><b>'+String.fromCharCode(65+k)+'.</b><span class="tx">'+esc(o)+tag+'</span></div>'; }).join("")+(a===null?'<div class="mexp">You did not answer this one.</div>':'')+(q.e?'<div class="mexp"><b>Explanation:</b> '+esc(q.e)+'</div>':'');
     return '<div class="panel"><div class="cgrp" style="margin-top:0">'+esc(tById(q.tid).title)+'</div><p style="font-weight:700">'+esc(q.stem)+'</p>'+ans+'</div>'; }).join("");
   M.missed = missed;
   $("tmr").hidden = true;
@@ -951,7 +954,7 @@ function finishRun(auto){
   M.pct = pct; M.R = R; M.T = T;
 }
 function leaveRun(){
-  if(M && !M.done && !confirm("Leave this exam? Your answers will be lost.")) return;
+  if(M && !M.done && !confirm("Leave without finishing? Your answers will not be saved. Tap Finish to save your result.")) return;
   clearInterval(MT); const k = M && M.kind; M = null; $("mockFin").hidden = false;
   go(k==="weak" ? "#/weak" : "#/mock");
 }
@@ -1022,7 +1025,7 @@ function initManifest(){
   iosHint();
   /* real manifest.webmanifest and sw.js sit next to index.html; just register the offline worker */
   if(!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
-  const PAGE_BUILD = "20261202142259";
+  const PAGE_BUILD = "20261203162730";
   const staleCheck = () => {
     if(PAGE_BUILD.indexOf("__") === 0 || !navigator.onLine) return;
     fetch("sw.js?cb=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1303,6 +1306,7 @@ document.addEventListener("click", e=>{
     case "mgrid": M.grid = !M.grid; renderRun(); break;
     case "mgo": M.i = +el.dataset.i; renderRun(); window.scrollTo(0,0); break;
     case "mrep": { const q = M.qs[M.i]; reportMail(tById(q.tid).title, q.idx+1, q.stem); break; }
+    case "mfinish": finishRun(false); break;
     case "mreview": if(M.missed&&M.missed.length) startRun(M.missed.slice(), {kind:"review", practice:true, title:"Review"}); break;
     case "mshare": window.__bhShare({pct:M.pct, sub:M.R+" of "+M.T+" marks", title:"Mock exam"+(M.title?": "+M.title:""), course:"Timed practice"}); break;
     case "mhome": clearInterval(MT); M = null; $("mockFin").hidden = false; go("#/"); break;
