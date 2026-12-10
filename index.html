@@ -1110,7 +1110,7 @@ function initManifest(){
   iosHint();
   /* real manifest.webmanifest and sw.js sit next to index.html; just register the offline worker */
   if(!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
-  const PAGE_BUILD = "20261210063916";
+  const PAGE_BUILD = "20261210064618";
   const staleCheck = () => {
     if(PAGE_BUILD.indexOf("__") === 0 || !navigator.onLine) return;
     fetch("sw.js?cb=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1240,16 +1240,22 @@ function closeDrawer(){ const d = $("drawer"), m = $("dmask"); if(d) d.classList
 
 /* ---------- personal notes (saved on this device only) ---------- */
 function notesAll(){
-  let n = read("bchhub_notes"); n = (n && typeof n==="object" && !Array.isArray(n)) ? n : {};
+  let n = read("bchhub_tnotes"); n = (n && typeof n==="object" && !Array.isArray(n)) ? n : {};
   if(!window.__nmig){ window.__nmig = 1;
     const M = {"bch-bioenergetics":"bch-bof-bioen","bch-muscle":"bch-bof-carb","bch-lipid":"bch-bof-lipid-1","bch-liver":"bch-bof-liver-1","bch-protein":"bch-bof-protein-1","bch-gitbch":"bch-bof-git-1","bch-nucmetab":"bch-bof-nuc-1"};
     let ch = false;
-    Object.keys(M).forEach(function(o){ if(n[o]){ const t = M[o]; if(n[t] && n[t].text){ n[t].text += "\n\n" + n[o].text; } else { n[t] = n[o]; } delete n[o]; ch = true; } });
-    if(ch) write("bchhub_notes", n);
+    function put(t, o){ if(n[t] && n[t].text){ n[t].text += "\n\n" + o.text; } else { n[t] = {text:o.text, t:o.t||Date.now()}; } }
+    Object.keys(M).forEach(function(o){ if(n[o] && n[o].text){ put(M[o], n[o]); delete n[o]; ch = true; } });
+    let q = read("bchhub_notes"); q = (q && typeof q==="object" && !Array.isArray(q)) ? q : {};
+    let qc = false;
+    Object.keys(q).forEach(function(k){ const e = q[k]; if(e && typeof e.text==="string"){ put(M[k]||k, e); delete e.text; delete e.t; qc = true; ch = true; if(!Object.keys(e).length) delete q[k]; } });
+    if(qc) write("bchhub_notes", q);
+    if(ch) write("bchhub_tnotes", n);
   }
   return n;
 }
-function notesCount(){ const n = notesAll(); return Object.keys(n).filter(k=>n[k] && n[k].text && n[k].text.trim()).length; }
+function qnotesAll(){ let q = read("bchhub_notes"); q = (q && typeof q==="object" && !Array.isArray(q)) ? q : {}; const out = []; Object.keys(q).forEach(function(tid){ const e = q[tid]; if(!e || typeof e!=="object" || !tById(tid)) return; Object.keys(e).forEach(function(i){ const v = e[i]; if(v && typeof v.x==="string" && v.x.trim()) out.push({tid:tid, i:i, x:v.x, s:v.s||"", t:v.t||0}); }); }); return out; }
+function notesCount(){ const n = notesAll(); return Object.keys(n).filter(k=>n[k] && n[k].text && n[k].text.trim()).length + qnotesAll().length; }
 function curTid(){ const m = location.hash.match(/^#\/t\/(.+)$/); return m ? decodeURIComponent(m[1]) : null; }
 function openNotes(tid){
   tid = tid || curTid(); if(!tid) return; const t = tById(tid); if(!t) return;
@@ -1266,14 +1272,17 @@ function openNotes(tid){
   m.addEventListener("click", function(e){ if(e.target===m) closeNotes(); });
   setTimeout(function(){ try{ ta.focus(); }catch(e){} },80);
 }
-function saveNote(tid, text){ const all = notesAll(); if(text.trim()){ all[tid] = {text:text, t:Date.now()}; } else { delete all[tid]; } write("bchhub_notes", all); updNoteBtn(); }
+function saveNote(tid, text){ const all = notesAll(); if(text.trim()){ all[tid] = {text:text, t:Date.now()}; } else { delete all[tid]; } write("bchhub_tnotes", all); updNoteBtn(); }
 function closeNotes(){ const m = $("noteMask"); if(m){ m.remove(); updNoteBtn(); if(location.hash.indexOf("#/notes")===0) renderNotes(); } }
 function updNoteBtn(){ const b = document.querySelector("[data-f=notesopen]"); if(!b) return; const tid = curTid(); const has = tid && notesAll()[tid] && notesAll()[tid].text.trim(); b.textContent = has ? "📝 Notes ●" : "📝 Notes"; }
 function renderNotes(){
-  const all = notesAll(), ids = Object.keys(all).filter(k=>all[k].text.trim() && tById(k)).sort((a,b)=>all[b].t-all[a].t);
-  page("📝 My notes", ids.length ? ids.length+" topic"+(ids.length>1?"s":"")+" with notes. They are saved only on this device (use Backup to keep them safe)." : "Nothing here yet.",
-    ids.length ? ids.map(id=>{ const t = tById(id), n = all[id]; return '<div class="panel"><h3>'+esc(t.title)+'</h3><p style="color:var(--muted);font-size:13px">'+esc(courseName(t.course))+' · '+new Date(n.t).toLocaleDateString()+'</p><p style="white-space:pre-wrap">'+esc(n.text)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" type="button" data-f="noteedit" data-t="'+id+'">Edit</button><button class="sbtn alt" type="button" data-f="noteopentopic" data-t="'+id+'">Open topic</button><button class="sbtn alt" type="button" data-f="notedel" data-t="'+id+'">Delete</button></div></div>'; }).join("")
-    : '<div class="panel"><p>Open any topic and tap <b>📝 Notes</b> at the top to write a note for it. Your notes will be collected here.</p></div>');
+  const all = notesAll(), ids = Object.keys(all).filter(k=>all[k] && typeof all[k].text==="string" && all[k].text.trim() && tById(k)).sort((a,b)=>all[b].t-all[a].t);
+  const qn = qnotesAll().sort((a,b)=>b.t-a.t);
+  const topicHtml = ids.map(id=>{ const t = tById(id), n = all[id]; return '<div class="panel"><h3>'+esc(t.title)+'</h3><p style="color:var(--muted);font-size:13px">'+esc(courseName(t.course))+' \u00b7 topic note \u00b7 '+new Date(n.t||Date.now()).toLocaleDateString()+'</p><p style="white-space:pre-wrap">'+esc(n.text)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" type="button" data-f="noteedit" data-t="'+id+'">Edit</button><button class="sbtn alt" type="button" data-f="noteopentopic" data-t="'+id+'">Open topic</button><button class="sbtn alt" type="button" data-f="notedel" data-t="'+id+'">Delete</button></div></div>'; }).join("");
+  const qHtml = qn.map(x=>{ const t = tById(x.tid); return '<div class="panel"><h3>'+esc(t.title)+'</h3><p style="color:var(--muted);font-size:13px">Question '+(+x.i+1)+(x.s?' \u00b7 '+esc(x.s):'')+'</p><p style="white-space:pre-wrap">'+esc(x.x)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" type="button" data-jump="'+x.tid+':'+x.i+'">Go to question</button><button class="sbtn alt" type="button" data-f="qnotedel" data-t="'+x.tid+'" data-i="'+x.i+'">Delete</button></div></div>'; }).join("");
+  const cnt = ids.length + qn.length;
+  page("\ud83d\udcdd My notes", cnt ? cnt+" note"+(cnt>1?"s":"")+". They are saved only on this device (use Backup to keep them safe)." : "Nothing here yet.",
+    cnt ? topicHtml + qHtml : '<div class="panel"><p>Open any topic and tap <b>\ud83d\udcdd Notes</b> at the top to write a note for it, or tap the \ud83d\udcdd beside a question. Your notes will be collected here.</p></div>');
 }
 
 
@@ -1419,6 +1428,7 @@ document.addEventListener("click", e=>{
     case "noteedit": openNotes(el.dataset.t); break;
     case "noteopentopic": go("#/t/"+el.dataset.t); break;
     case "notedel": if(confirm("Delete this note?")){ saveNote(el.dataset.t, ""); renderNotes(); } break;
+    case "qnotedel": if(confirm("Delete this note?")){ const q = read("bchhub_notes")||{}; if(q[el.dataset.t]){ delete q[el.dataset.t][el.dataset.i]; if(!Object.keys(q[el.dataset.t]).length) delete q[el.dataset.t]; write("bchhub_notes", q); } renderNotes(); } break;
     case "wall": weakPractice(); break;
     case "wone": weakPractice(el.dataset.t); break;
     case "sharestreak": { const n = streak(); window.__bhShare({kind:"streak", big:String(n)}); break; }
