@@ -1,7 +1,7 @@
 /* MBBS Study Hub offline worker. BUILD is stamped when the site is packaged. */
-const BUILD = "20261210064618";
+const BUILD = "20261210211418";
 const CACHE = "studyhub-" + BUILD;
-const SHARDS = ["q-anatomy.json?v=4568a76a", "q-biochem.json?v=6ce22d57", "q-physiology.json?v=a9eb878c", "q-other.json?v=f585c7e1", "q-steeple.json?v=4cb12daf"];
+const SHARDS = ["q-anatomy.json?v=4568a76a", "q-biochem.json?v=036dd264", "q-physiology.json?v=a9eb878c", "q-other.json?v=f585c7e1", "q-steeple.json?v=4cb12daf"];
 const CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "viva-data.js?v=ef2f1062"];
 
 self.addEventListener("install", e => {
