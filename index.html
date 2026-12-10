@@ -1110,7 +1110,7 @@ function initManifest(){
   iosHint();
   /* real manifest.webmanifest and sw.js sit next to index.html; just register the offline worker */
   if(!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
-  const PAGE_BUILD = "20261210062644";
+  const PAGE_BUILD = "20261210063916";
   const staleCheck = () => {
     if(PAGE_BUILD.indexOf("__") === 0 || !navigator.onLine) return;
     fetch("sw.js?cb=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1239,7 +1239,16 @@ function closeDrawer(){ const d = $("drawer"), m = $("dmask"); if(d) d.classList
 
 
 /* ---------- personal notes (saved on this device only) ---------- */
-function notesAll(){ const n = read("bchhub_notes"); return (n && typeof n==="object" && !Array.isArray(n)) ? n : {}; }
+function notesAll(){
+  let n = read("bchhub_notes"); n = (n && typeof n==="object" && !Array.isArray(n)) ? n : {};
+  if(!window.__nmig){ window.__nmig = 1;
+    const M = {"bch-bioenergetics":"bch-bof-bioen","bch-muscle":"bch-bof-carb","bch-lipid":"bch-bof-lipid-1","bch-liver":"bch-bof-liver-1","bch-protein":"bch-bof-protein-1","bch-gitbch":"bch-bof-git-1","bch-nucmetab":"bch-bof-nuc-1"};
+    let ch = false;
+    Object.keys(M).forEach(function(o){ if(n[o]){ const t = M[o]; if(n[t] && n[t].text){ n[t].text += "\n\n" + n[o].text; } else { n[t] = n[o]; } delete n[o]; ch = true; } });
+    if(ch) write("bchhub_notes", n);
+  }
+  return n;
+}
 function notesCount(){ const n = notesAll(); return Object.keys(n).filter(k=>n[k] && n[k].text && n[k].text.trim()).length; }
 function curTid(){ const m = location.hash.match(/^#\/t\/(.+)$/); return m ? decodeURIComponent(m[1]) : null; }
 function openNotes(tid){
