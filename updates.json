@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-06-bch2",
+    "date": "2026-12-09",
+    "title": "BCH Test 2 moved: Monday 14 December, 12:00 noon",
+    "body": "The test is now Monday 14 December, 12:00 noon: Liver Biochemistry and Lipid Metabolism. 20 single best answer questions, 10 minutes. Protein Biosynthesis and Nucleic Acid Metabolism are on Thursday 17 December. GIT and Hormones are in the new year. Revision links are in the countdown on the home page.",
+    "expires": "2026-12-14T13:00:00"
+  },
+  {
+    "id": "2026-12-05-bch1",
+    "date": "2026-12-05",
+    "title": "BCH Test 1: Monday 7 December, 12:00 noon",
+    "body": "20 single best answer questions, 10 minutes. Topics: Bioenergetics, Muscle Biochemistry and Intermediary Metabolism of Carbohydrates. The Best of Five sets are now split into smaller parts (3 each). Use the countdown on the home page for your revision links.",
+    "expires": "2026-12-07T13:00:00"
+  },
+  {
     "id": "2026-12-04-extras",
     "date": "2026-12-04",
     "title": "New: TAPP Extras",
