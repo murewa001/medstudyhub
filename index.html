@@ -471,6 +471,13 @@ html,body{overflow-x:hidden;max-width:100%}
 .mgh span{font-size:12.5px;color:var(--muted)}
 .mgb[hidden]{display:none}
 .chk{min-height:48px}
+
+.namecard{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:13px 14px;margin:0 0 12px;display:grid;gap:6px;box-shadow:var(--shadow)}
+.namecard b{font-size:15px}.namecard span{font-size:13px;color:var(--muted)}
+.namerow{display:flex;gap:8px;margin-top:4px}
+.namerow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.nmsave{font:inherit;font-weight:700;border:0;border-radius:10px;padding:0 18px;min-height:44px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.nmskip{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-align:left;padding:2px 0;cursor:pointer;text-decoration:underline}
 </style>
 <style id="hub-theme">
 /* MBBS Study Hub shared theme ("Sunrise Indigo"). Injected into the hub and every topic at build time,
@@ -713,7 +720,14 @@ const FLASH = [{"id": "fc-bch212", "course": "Biochemistry", "title": "Metabolis
   /* views */
   function greeting(){
     const h = new Date().getHours();
-    return (h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", future doctor";
+    const nm = read("bchhub_name");
+    return (h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", "+(nm?"Dr. "+nm:"future doctor");
+  }
+  function cleanName(v){ v = (v||"").replace(/\s+/g," ").trim().replace(/^(dr|doctor)\.?\s+/i,"").slice(0,24); return v; }
+  function nameCard(){
+    const nm = read("bchhub_name");
+    if(!window.__editName && (nm || read("bchhub_nameskip"))) return "";
+    return '<div class="namecard"><b>'+(nm?'Change your name':'Welcome! What should we call you?')+'</b><span>We will greet you by name on the home page. It stays on this device.</span><div class="namerow"><input id="nmIn" type="text" maxlength="24" autocomplete="given-name" placeholder="Your name" value="'+esc(nm||"")+'"><button type="button" class="nmsave" data-f="namesave">Save</button></div><button type="button" class="nmskip" data-f="nameskip">'+(nm?'Cancel':'Skip for now')+'</button></div>';
   }
   function renderHome(){
     $("greet").textContent = greeting();
@@ -721,7 +735,7 @@ const FLASH = [{"id": "fc-bch212", "course": "Biochemistry", "title": "Metabolis
     $("chips").innerHTML = (n? '<span class="chip">🔥 '+n+(n>1?' day streak':' day streak')+'</span>' : '<span class="chip">🔥 Start your streak today</span>')+
       '<span class="chip">📚 '+TOPICS.length+' topics</span>'+(seen?'<span class="chip">✅ '+seen+' started</span>':'');
     const last = read("bchhub_last"); const lt = last && TOPICS.find(x=>x.id===last.id);
-    $("contHost").innerHTML = lt ? '<button class="cont" data-topic="'+lt.id+'"><span class="play">▶</span><span><small>Continue where you stopped</small><b>'+esc(lt.title)+' <span style="opacity:.85;font-weight:600">· '+esc(courseName(lt.course))+'</span></b></span></button>' : "";
+    $("contHost").innerHTML = nameCard() + (lt ? '<button class="cont" data-topic="'+lt.id+'"><span class="play">▶</span><span><small>Continue where you stopped</small><b>'+esc(lt.title)+' <span style="opacity:.85;font-weight:600">· '+esc(courseName(lt.course))+'</span></b></span></button>' : "");
     const bmN = bmAll().length;
     if(bmN) $("chips").innerHTML += '<button class="chip" data-saved style="border:0;cursor:pointer;font:inherit">★ '+bmN+' saved</button>';
     $("courseGrid").innerHTML = COURSES.map((c,i)=>{
@@ -1182,7 +1196,7 @@ function initManifest(){
   iosHint();
   /* real manifest.webmanifest and sw.js sit next to index.html; just register the offline worker */
   if(!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
-  const PAGE_BUILD = "1797491727";
+  const PAGE_BUILD = "1797537950";
   const staleCheck = () => {
     if(PAGE_BUILD.indexOf("__") === 0 || !navigator.onLine) return;
     fetch("sw.js?cb=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1297,7 +1311,7 @@ function drawerHtml(){
    it("gohome","🏠","Home","All courses")+it("gomock","📝","Mock exam","Timed, mixed topics")+((typeof FLASH!=="undefined"&&FLASH.length)?it("goflash","🗂️","Flashcards","Last-minute revision"):"")+
    it("goweak","🎯","Weak areas",wk?wk+" to review":"Missed questions")+it("gosaved","★","Saved questions",bm?bm+" saved":"")+it("gonotes","📝","My notes",nc?nc+" topic"+(nc>1?"s":""):"")+it("gostats","📊","My stats","Streak and scores")+
    '<div class="dgrp">Your account</div>'+
-   it("gobackup","💾","Backup and restore","Keep your progress safe")+(isStandalone()?"":it("goinstall","📲","Install app","Open from your home screen"))+
+   it("goname","✏️","Your name",read("bchhub_name")?esc(read("bchhub_name")):"Add your name")+it("gobackup","💾","Backup and restore","Keep your progress safe")+(isStandalone()?"":it("goinstall","📲","Install app","Open from your home screen"))+
    '<button type="button" class="ditem" data-theme-toggle><span class="di">🌓</span><span class="dt"><b>Light or dark mode</b></span></button>'+
    '<button type="button" class="ditem hot" data-support><span class="di">☕</span><span class="dt"><b>Support the developer</b><small>Keep the Hub free</small></span></button></nav>'+
    '<section class="credits dcred" aria-label="Credits"><div class="cr-h">Credits</div>'+
@@ -1517,6 +1531,9 @@ document.addEventListener("click", e=>{
     case "bcopy": { const ta = $("bcode"); ta.select(); try{ navigator.clipboard.writeText(ta.value).then(()=>toast("Code copied"), ()=>{ document.execCommand("copy"); toast("Code copied"); }); }catch(x){ document.execCommand("copy"); toast("Code copied"); } write("bchhub_backup", Date.now()); break; }
     case "bfile": { const b = new Blob([$("bcode").value], {type:"text/plain"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "study-hub-backup.txt"; document.body.appendChild(a); a.click(); a.remove(); write("bchhub_backup", Date.now()); break; }
     case "brestore": { try{ if(!confirm("Replace the progress on this device with this backup?")) break; applyCode($("rcode").value); toast("Restored"); setTimeout(()=>location.reload(),700); }catch(x){ alert("That code is not valid. Check you copied all of it."); } break; }
+    case "namesave": { const v = cleanName(($("nmIn")||{}).value); if(!v){ toast("Type a name first."); break; } write("bchhub_name", v); write("bchhub_nameskip", false); window.__editName = false; renderHome(); toast("Nice to meet you, Dr. "+v+"!"); break; }
+    case "nameskip": window.__editName = false; if(!read("bchhub_name")) write("bchhub_nameskip", true); renderHome(); break;
+    case "goname": window.__editName = true; if(location.hash==="#/"||location.hash===""){ renderHome(); } else { go("#/"); } closeDrawer && closeDrawer(); setTimeout(()=>{ const i=$("nmIn"); i&&i.focus(); },200); break;
     case "mgtog": window.__mg = window.__mg||{}; window.__mg[el.dataset.c] = !window.__mg[el.dataset.c]; mockSetup(true); break;
     case "doinstall": if(DEFERRED){ DEFERRED.prompt(); DEFERRED = null; } break;
   }
