@@ -1,8 +1,8 @@
 /* MBBS Study Hub offline worker. BUILD is stamped when the site is packaged. */
-const BUILD = "1798547806";
+const BUILD = "1798759910";
 const CACHE = "studyhub-" + BUILD;
-const SHARDS = ["q-anatomy.json?v=3dbe8ab1", "q-biochem.json?v=8bd69928", "q-physiology.json?v=3a05ae5b", "q-other.json?v=bbc557a7", "q-steeple.json?v=4cb12daf"];
-const CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "viva-data.js?v=a25e83e8"];
+const SHARDS = ["q-anatomy.json?v=d218857a", "q-biochem.json?v=7c959793", "q-physiology.json?v=9faa3c98", "q-other.json?v=c6c8062a", "q-steeple.json?v=4cb12daf"];
+const CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "viva-data.js?v=f9649669"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
@@ -11,7 +11,14 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("studyhub-") && k !== CACHE && k !== "studyhub-q").map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.open("studyhub-q").then(async c => { const ks = await c.keys(); await Promise.all(ks.filter(r => !SHARDS.some(s => r.url.endsWith("/" + s))).map(r => c.delete(r))); }));
+  e.waitUntil(caches.open("studyhub-q").then(async c => {
+    const ks = await c.keys();
+    const base = r => (r.url.split("/").pop() || "").split("?")[0];
+    // keep an older copy of a shard until its new version has been saved, so topics keep working offline after an update
+    const stale = ks.filter(r => !SHARDS.some(s => r.url.endsWith("/" + s)) && ks.some(k => base(k) === base(r) && SHARDS.some(s => k.url.endsWith("/" + s))));
+    const unknown = ks.filter(r => !SHARDS.some(s => base(r) === s.split("?")[0]));
+    await Promise.all(stale.concat(unknown).map(r => c.delete(r)));
+  }));
 });
 const sameVersion = (a, b) => {
   const ea = a.headers.get("etag"), eb = b.headers.get("etag");
@@ -40,7 +47,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if(req.mode === "navigate" && url.origin === location.origin){ e.respondWith(pageRequest(e)); return; }
   if(url.origin === location.origin && /\/q-[\w-]+\.json$/.test(url.pathname)){
-    e.respondWith(caches.open("studyhub-q").then(async c => { const h = await c.match(req); if(h) return h; const res = await fetch(req); if(res.ok) c.put(req, res.clone()); return res; }));
+    e.respondWith(caches.open("studyhub-q").then(async c => { const h = await c.match(req); if(h) return h; try{ const res = await fetch(req); if(res.ok){ c.put(req, res.clone()); const ks = await c.keys(); const nm = url.pathname; ks.forEach(k => { const u = new URL(k.url); if(u.pathname === nm && u.search !== url.search) c.delete(k); }); } return res; }catch(err){ const old = await c.match(req, {ignoreSearch: true}); if(old) return old; throw err; } }));
     return;
   }
   if(url.origin === location.origin && /\/updates\.json$/.test(url.pathname)){

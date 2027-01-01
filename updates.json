@@ -1,5 +1,12 @@
 [
   {
+    "id": "2027-01-01-big-update",
+    "date": "2027-01-01",
+    "title": "Big update: practise your way",
+    "body": "The home page now asks what you want to practise (essays, MCQs, SBAs, short answers, flashcards or viva). Long sets are split into rounds of 20 to 25 questions so you can finish one and come back. New: Practical Biochemistry short answers and flashcards, Clinical Demonstration scenario questions, many more essays, and a bigger viva bank. Viva answers you type are no longer questioned, and you can add a point you missed.",
+    "expires": "2027-01-31T00:00:00"
+  },
+  {
     "id": "2026-12-17-postponed",
     "date": "2026-12-17",
     "title": "Protein Biosynthesis + Nucleic Acids test postponed",
