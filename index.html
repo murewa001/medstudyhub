@@ -483,7 +483,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .namerow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .nmsave{font:inherit;font-weight:700;border:0;border-radius:10px;padding:0 18px;min-height:44px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
 .nmskip{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-align:left;padding:2px 0;cursor:pointer;text-decoration:underline}
-</style>
+.cont{margin:-4px 0 12px;padding:10px 14px;background:var(--accent);color:#fff;border-color:transparent}.cont .st{color:#fff;font-weight:700}</style>
 <style id="hub-theme">
 /* MBBS Study Hub shared theme ("Sunrise Indigo"). Injected into the hub and every topic at build time,
    so any topic added later automatically gets this look. Edit only here. */
@@ -705,6 +705,13 @@ const FLASH = [{"id": "fc-bch212", "course": "Biochemistry", "title": "Metabolis
     const s = status(t);
     return '<button class="card subt" data-topic="'+t.id+'"><div class="st">'+esc((function(){ var r = t.title.replace(baseTitle(t),"").trim(); if(!r) return t.title; if(r.charAt(0)==="·") return r.slice(1).trim(); return "Set "+r; })())+' · '+countBadge(t)+'</div><div class="ss">'+esc(s.text)+'</div>'+histLine(t)+'<div class="bar"><i style="width:'+Math.min(100,Math.max(0,s.pct))+'%"></i></div></button>';
   }
+  function nextRow(g){
+    var started = g.some(function(t){ return status(t).pct>0; }); if(!started) return "";
+    var nx = g.find(function(t){ return status(t).pct<=0; }), lab = "Continue with";
+    if(!nx){ var low = g.slice().sort(function(a,b){ return status(a).pct-status(b).pct; })[0]; if(status(low).pct>=100) return ""; nx = low; lab = "Improve"; }
+    var r = nx.round ? nx.round.n : 0; if(!r) return "";
+    return '<button type="button" class="card subt cont" data-topic="'+nx.id+'"><div class="st">▶ '+lab+' Round '+r+' of '+g.length+'</div></button>';
+  }
   function groupCards(list){
     const order = [], map = {};
     list.forEach(t=>{ const k = baseTitle(t)+"|"+t.kind; if(!(k in map)){ map[k] = []; order.push(k); } map[k].push(t); });
@@ -714,7 +721,7 @@ const FLASH = [{"id": "fc-bch212", "course": "Biochemistry", "title": "Metabolis
       const open = !!(window.__grp && window.__grp[k]);
       const total = g.reduce((a,t)=>a+(t.count||0),0), avg = Math.round(g.reduce((a,t)=>a+Math.max(0,status(t).pct),0)/g.length);
       return '<button type="button" class="card topic grp'+(open?' open':'')+'" data-f="grptog" data-g="'+esc(k)+'"><h3>'+esc(baseTitle(g[0]))+'</h3><span class="chev">▾</span><div class="badges"><span class="b">'+typeBadge(g[0])+'</span><span class="b w">'+g.length+' sets · '+total+' questions</span>'+(g.some(isNew)?'<span class="b new">NEW</span>':'')+'</div><div class="status">'+(avg?avg+'% average best score':'Not attempted')+'</div><div class="bar"><i style="width:'+avg+'%"></i></div></button>'+
-        (open?'<div class="grpbody">'+g.map(subCard).join("")+'</div>':'');
+        (open?'<div class="grpbody">'+g.map(subCard).join("")+'</div>':nextRow(g));
     }).join("");
   }
   function topicCard(t, showCourse){
@@ -1217,7 +1224,7 @@ function initManifest(){
   iosHint();
   /* real manifest.webmanifest and sw.js sit next to index.html; just register the offline worker */
   if(!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
-  const PAGE_BUILD = "1798833952";
+  const PAGE_BUILD = "1798834813";
   const staleCheck = () => {
     if(PAGE_BUILD.indexOf("__") === 0 || !navigator.onLine) return;
     fetch("sw.js?cb=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
