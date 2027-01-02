@@ -1,5 +1,5 @@
 /* MBBS Study Hub offline worker. BUILD is stamped when the site is packaged. */
-const BUILD = "1798834813";
+const BUILD = "1798872332";
 const CACHE = "studyhub-" + BUILD;
 const SHARDS = ["q-anatomy.json?v=c50583b9", "q-biochem.json?v=04df19a4", "q-physiology.json?v=59f1440e", "q-other.json?v=a4f55d3c", "q-steeple.json?v=9fbb725f"];
 const CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "viva-data.js?v=f9649669"];

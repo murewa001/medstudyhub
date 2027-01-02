@@ -1,73 +1,73 @@
 [
-  {
-    "id": "2027-01-01-big-update",
-    "date": "2027-01-01",
-    "title": "Big update: practise your way",
-    "body": "The home page now asks what you want to practise (essays, MCQs, SBAs, short answers, flashcards or viva). Long sets are split into rounds of 20 to 25 questions so you can finish one and come back. New: Practical Biochemistry short answers and flashcards, Clinical Demonstration scenario questions, many more essays, and a bigger viva bank. Viva answers you type are no longer questioned, and you can add a point you missed.",
-    "expires": "2027-01-31T00:00:00"
-  },
-  {
-    "id": "2026-12-17-postponed",
-    "date": "2026-12-17",
-    "title": "Protein Biosynthesis + Nucleic Acids test postponed",
-    "body": "The test is moved to after the Christmas break. The new date will be announced. Your revision sets and flashcards stay available in the meantime.",
-    "expires": "2027-01-10T00:00:00"
-  },
-  {
-    "id": "2026-12-06-bch2",
-    "date": "2026-12-09",
-    "title": "Liver + Lipid test moved: Monday 14 December, 12:00 noon",
-    "body": "The test is now Monday 14 December, 12:00 noon: Liver Biochemistry and Lipid Metabolism. 20 single best answer questions, 10 minutes. Protein Biosynthesis and Nucleic Acid Metabolism are on Thursday 17 December. GIT and Hormones are in the new year. Revision links are in the countdown on the home page.",
-    "expires": "2026-12-14T13:00:00"
-  },
-  {
-    "id": "2026-12-05-bch1",
-    "date": "2026-12-05",
-    "title": "Bioenergetics + Muscle & Carbs test: Monday 7 December, 12:00 noon",
-    "body": "20 single best answer questions, 10 minutes. Topics: Bioenergetics, Muscle Biochemistry and Intermediary Metabolism of Carbohydrates. The Best of Five sets are now split into smaller parts (3 each). Use the countdown on the home page for your revision links.",
-    "expires": "2026-12-07T13:00:00"
-  },
-  {
-    "id": "2026-12-04-extras",
-    "date": "2026-12-04",
-    "title": "New: TAPP Extras",
-    "body": "More Thorax, Abdomen and Pelvis & Perineum true/false questions are now in Gross Anatomy, called Extras. Each statement has an explanation, and answers that differ from the textbook key are marked."
-  },
-  {
-    "id": "2026-12-02-tapp",
-    "date": "2026-12-02",
-    "title": "TAPP: Steeplechase Thursday, MCQ Friday",
-    "body": "Steeplechase is on Thursday 3 December and the MCQ test on Friday 4 December. The Steeplechase set has been corrected (some answers fixed, a few questions removed), so refresh and use the latest version. Last-minute flashcards, short answers and practice questions for Thorax, Abdomen, Pelvis and Perineum are ready.",
-    "expires": "2026-12-04T10:00:00"
-  },
-  {
-    "id": "2026-12-02-short3",
-    "date": "2026-12-02",
-    "title": "New: 3 short answer sets per anatomy topic",
-    "body": "Upper Limb, Lower Limb, Thorax, Abdomen, Pelvis & Perineum, Head & Neck, Neuroanatomy, Histology and Embryology now each have 3 sets of 50 short questions. Pelvis & Perineum is now separate from Abdomen. The Steeplechase also has a Previous spot button."
-  },
-  {
-    "id": "2026-11-22-viva",
-    "date": "2026-11-22",
-    "title": "New: Viva practice",
-    "body": "Practise oral exams in Anatomy, Physiology and Biochemistry. The examiner asks a question, you answer aloud or type, and the next question depends on how well you did. Open it from the menu."
-  },
-  {
-    "id": "2026-11-20-short",
-    "date": "2026-11-20",
-    "title": "New: Short answer quizzes",
-    "body": "Type a short answer (1 to 4 words), check it, then rate yourself. Find them at the end of each course: Physiology, Biochemistry, Anatomy, Histology and Embryology."
-  },
-  {
-    "id": "2026-11-20-past",
-    "date": "2026-11-20",
-    "title": "New past questions added",
-    "body": "Renal (Batch A and B), GIT 2023, Blood and Endocrine test questions are now in the essay sets, labelled as past questions."
-  },
-  {
-    "id": "2026-11-19-notes",
-    "date": "2026-11-19",
-    "title": "Notes on every question",
-    "body": "Tap the 📝 on any question to write your own note. Notes stay on this device. Back them up from the menu."
-  }
+ {
+  "id": "2027-01-02-whats-new",
+  "date": "2027-01-02",
+  "title": "What's new",
+  "body": "Choose what to practise: from the home page pick essays, MCQs, SBAs, short answers, flashcards or viva, then your course. Long sets now come in short rounds, so you can finish one and continue with the next. New content includes Practical Biochemistry essays, short answers and flashcards, Clinical Demonstration scenarios, many more essay questions, and a bigger viva bank.",
+  "expires": "2027-01-31T00:00:00"
+ },
+ {
+  "id": "2026-12-17-postponed",
+  "date": "2026-12-17",
+  "title": "Protein Biosynthesis + Nucleic Acids test postponed",
+  "body": "The test is moved to after the Christmas break. The new date will be announced. Your revision sets and flashcards stay available in the meantime.",
+  "expires": "2027-01-10T00:00:00"
+ },
+ {
+  "id": "2026-12-06-bch2",
+  "date": "2026-12-09",
+  "title": "Liver + Lipid test moved: Monday 14 December, 12:00 noon",
+  "body": "The test is now Monday 14 December, 12:00 noon: Liver Biochemistry and Lipid Metabolism. 20 single best answer questions, 10 minutes. Protein Biosynthesis and Nucleic Acid Metabolism are on Thursday 17 December. GIT and Hormones are in the new year. Revision links are in the countdown on the home page.",
+  "expires": "2026-12-14T13:00:00"
+ },
+ {
+  "id": "2026-12-05-bch1",
+  "date": "2026-12-05",
+  "title": "Bioenergetics + Muscle & Carbs test: Monday 7 December, 12:00 noon",
+  "body": "20 single best answer questions, 10 minutes. Topics: Bioenergetics, Muscle Biochemistry and Intermediary Metabolism of Carbohydrates. The Best of Five sets are now split into smaller parts (3 each). Use the countdown on the home page for your revision links.",
+  "expires": "2026-12-07T13:00:00"
+ },
+ {
+  "id": "2026-12-04-extras",
+  "date": "2026-12-04",
+  "title": "New: TAPP true/false questions",
+  "body": "More Thorax, Abdomen and Pelvis & Perineum true/false questions are now in Gross Anatomy. Every statement has an explanation."
+ },
+ {
+  "id": "2026-12-02-tapp",
+  "date": "2026-12-02",
+  "title": "TAPP: Steeplechase Thursday, MCQ Friday",
+  "body": "Steeplechase is on Thursday 3 December and the MCQ test on Friday 4 December. The Steeplechase set has been corrected (some answers fixed, a few questions removed), so refresh and use the latest version. Last-minute flashcards, short answers and practice questions for Thorax, Abdomen, Pelvis and Perineum are ready.",
+  "expires": "2026-12-04T10:00:00"
+ },
+ {
+  "id": "2026-12-02-short3",
+  "date": "2026-12-02",
+  "title": "New: 3 short answer sets per anatomy topic",
+  "body": "Upper Limb, Lower Limb, Thorax, Abdomen, Pelvis & Perineum, Head & Neck, Neuroanatomy, Histology and Embryology now each have 3 sets of 50 short questions. Pelvis & Perineum is now separate from Abdomen. The Steeplechase also has a Previous spot button."
+ },
+ {
+  "id": "2026-11-22-viva",
+  "date": "2026-11-22",
+  "title": "New: Viva practice",
+  "body": "Practise oral exams in Anatomy, Physiology and Biochemistry. The examiner asks a question, you answer aloud or type, and the next question depends on how well you did. Open it from the menu."
+ },
+ {
+  "id": "2026-11-20-short",
+  "date": "2026-11-20",
+  "title": "New: Short answer quizzes",
+  "body": "Type a short answer (1 to 4 words), check it, then rate yourself. Find them at the end of each course: Physiology, Biochemistry, Anatomy, Histology and Embryology."
+ },
+ {
+  "id": "2026-11-20-past",
+  "date": "2026-11-20",
+  "title": "New questions added",
+  "body": "Renal, GIT, Blood and Endocrine questions are now in the essay sets."
+ },
+ {
+  "id": "2026-11-19-notes",
+  "date": "2026-11-19",
+  "title": "Notes on every question",
+  "body": "Tap the 📝 on any question to write your own note. Notes stay on this device. Back them up from the menu."
+ }
 ]

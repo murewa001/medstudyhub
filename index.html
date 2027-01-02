@@ -140,7 +140,7 @@ html[data-theme="dark"] body{background:var(--bg)}
 .tool.hot{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border:0}.tool.hot .ti{background:rgba(255,255,255,.2)}.tool.hot small{color:rgba(255,255,255,.85)}
 .pick{margin:0 0 16px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
 .pick .pkh{font-weight:800;font-size:16px;margin:0 0 10px;color:var(--ink)}
-.pkrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pkb{font-size:12px!important;padding:12px 2px!important}
 .pkb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:var(--accent-soft);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
 .pkb i{font-style:normal;font-size:22px}
 .cdrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.cd{background:var(--warm-soft);color:var(--ink);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700}
@@ -483,7 +483,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .namerow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .nmsave{font:inherit;font-weight:700;border:0;border-radius:10px;padding:0 18px;min-height:44px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
 .nmskip{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-align:left;padding:2px 0;cursor:pointer;text-decoration:underline}
-.cont{margin:-4px 0 12px;padding:10px 14px;background:var(--accent);color:#fff;border-color:transparent}.cont .st{color:#fff;font-weight:700}</style>
+.cont{margin:-4px 0 12px;padding:10px 14px;background:var(--accent);color:#fff;border-color:transparent}.cont .st{color:#fff;font-weight:700}.cf.cfb{margin:0 0 10px}</style>
 <style id="hub-theme">
 /* MBBS Study Hub shared theme ("Sunrise Indigo"). Injected into the hub and every topic at build time,
    so any topic added later automatically gets this look. Edit only here. */
@@ -820,10 +820,23 @@ const FLASH = [{"id": "fc-bch212", "course": "Biochemistry", "title": "Metabolis
     const kinds = {}; ts.forEach(t=>{ const k = typeBadge(t); kinds[k] = (kinds[k]||0)+1; });
     const names = Object.keys(kinds);
     const shown = window.__cf ? ts.filter(t=>typeBadge(t)===window.__cf) : ts;
-    const chips = names.length > 1 ? '<div class="cfrow"><button type="button" class="cf'+(window.__cf?'':' on')+'" data-cf="">All ('+ts.length+')</button>'+names.map(k=>'<button type="button" class="cf'+(window.__cf===k?' on':'')+'" data-cf="'+esc(k)+'">'+esc(k)+' ('+kinds[k]+')</button>').join("")+'</div>' : '';
     const KO = ["MCQs","SBAs","Essay Questions","Short Answers","Timed spotter"];
-    const body = (window.__cf || names.length<2) ? groupCards(shown) : KO.filter(k=>kinds[k]).map(k=>{ const sub = ts.filter(t=>typeBadge(t)===k); return '<div class="cgrp">'+esc(k)+' · '+sub.reduce((a,t)=>a+(t.count||0),0).toLocaleString("en-US")+' questions</div>'+groupCards(sub); }).join("");
-    $("topicList").innerHTML = ts.length ? chips + body : '<div class="card emptybox">Quizzes for this course will appear here once they are ready.</div>';
+    const VV = {"gross-anatomy":"anatomy","histology":"anatomy","embryology":"anatomy","physiology":"physiology","biochemistry":"biochemistry"};
+    const cn = (c.name||"").toLowerCase().replace(/[^a-z]/g,"");
+    const decks = (typeof FLASH!=="undefined" ? FLASH : []).filter(s=>String(s.course||"").toLowerCase().replace(/[^a-z]/g,"")===cn);
+    const tiles = KO.filter(k=>kinds[k]).map(k=>{ const sub = ts.filter(t=>typeBadge(t)===k); const q = sub.reduce((a,t)=>a+(t.count||0),0); return '<button type="button" class="card fcc" data-cf="'+esc(k)+'"><div class="t">'+esc(k)+'</div><div class="m">'+nTop(sub)+(nTop(sub)>1?' topics':' topic')+' · '+q.toLocaleString("en-US")+' questions</div></button>'; }).join("")
+      + (decks.length ? '<button type="button" class="card fcc" data-go="'+(decks.length===1?'#/fcs/'+decks[0].id:'#/flash')+'"><div class="t">Flashcards</div><div class="m">'+decks.length+(decks.length>1?' decks':' deck')+' · '+decks.reduce((a,s)=>a+s.cards.length,0)+' cards</div></button>' : '')
+      + (VV[cid] && typeof VIVA_LIVE!=="undefined" && VIVA_LIVE ? '<button type="button" class="card fcc" data-go="#/viva/'+VV[cid]+'"><div class="t">Viva</div><div class="m">Oral exam practice</div></button>' : '');
+    let body, head = "";
+    if(!window.__cf && (names.length>1 || decks.length || (VV[cid] && typeof VIVA_LIVE!=="undefined" && VIVA_LIVE))){
+      $("courseSub").textContent = "What do you want to practise?";
+      body = tiles;
+    } else {
+      if(window.__cf && names.length>1) head = '<button type="button" class="cf cfb" data-cf="">← All types</button><div class="cgrp">'+esc(window.__cf)+'</div>';
+      body = groupCards(shown);
+    }
+    $("topicList").innerHTML = ts.length ? head + body : '<div class="card emptybox">Quizzes for this course will appear here once they are ready.</div>';
+    $("topicList").querySelectorAll("[data-go]").forEach(b=>{ b.onclick = function(e){ e.stopPropagation(); go(b.getAttribute("data-go")); }; });
     $("topicList").querySelectorAll("[data-cf]").forEach(b=>{ b.onclick = function(e){ e.stopPropagation(); window.__cf = b.getAttribute("data-cf"); renderCourse(cid); }; });
   }
   function openTopic(id){
@@ -1224,7 +1237,7 @@ function initManifest(){
   iosHint();
   /* real manifest.webmanifest and sw.js sit next to index.html; just register the offline worker */
   if(!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
-  const PAGE_BUILD = "1798834813";
+  const PAGE_BUILD = "1798872332";
   const staleCheck = () => {
     if(PAGE_BUILD.indexOf("__") === 0 || !navigator.onLine) return;
     fetch("sw.js?cb=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1308,7 +1321,7 @@ function renderTools(){
   const tile = (f,ic,b,s,hot)=>'<button class="tool'+(hot?' hot':'')+'" type="button" data-f="'+f+'"><span class="ti">'+ic+'</span><span><b>'+b+'</b><small>'+s+'</small></span></button>';
   const sc=supportCard(); if(sc) write('bchhub_cardshown',Date.now());
   const pkb=(k,ic,l)=>'<button type="button" class="pkb" data-f="pk" data-k="'+k+'"><i>'+ic+'</i>'+l+'</button>';
-  const pick='<div class="pick"><div class="pkh">What do you want to practise?</div><div class="pkrow">'+pkb("essay","✍️","Essay Questions")+pkb("mcq","✅","MCQs")+pkb("sba","🎯","SBAs")+pkb("short","⚡","Short Answers")+pkb("flash","🗂️","Flashcards")+(typeof VIVA_LIVE!=="undefined"&&VIVA_LIVE?pkb("viva","🎙️","Viva"):pkb("mock","📝","Mock exam"))+'</div></div>';
+  const pick='<div class="pick"><div class="pkh">What do you want to practise?</div><div class="pkrow">'+pkb("essay","✍️","Essay Questions")+pkb("mcq","✅","MCQs")+pkb("sba","🎯","SBAs")+pkb("short","⚡","Short Answers")+pkb("flash","🗂️","Flashcards")+(typeof VIVA_LIVE!=="undefined"&&VIVA_LIVE?pkb("viva","🎙️","Viva"):"")+'<button type="button" class="pkb" data-f="pkc" data-c="steeplechase" data-b=""><i>🦴</i>Steeplechase</button>'+'<button type="button" class="pkb" data-f="gomock"><i>📝</i>Mock exam</button>'+'</div></div>';
   host.innerHTML = sc+cd+nudge+pick+'<div class="tools">'+
     tile("gomock","📝","Mock exam","Timed, mixed topics",true)+(typeof VIVA_LIVE!=="undefined"&&VIVA_LIVE?tile("goviva","🎙️","Viva practice","Oral questions that follow you"):"")+tile("goweak","🎯","Weak areas",wk?wk+" to review":"Missed questions land here")+
     tile("gostats","📊","My stats","Streak and scores")+tile("gosaved","★","Saved questions",bm?bm+" saved":"Tap ☆ on any question")+(typeof FLASH!=="undefined" && FLASH.length ? tile("goflash","🗂️","Flashcards","Last-minute revision",true) : "")+tile("gonotes","📝","My notes",notesCount()?notesCount()+" topic"+(notesCount()>1?"s":""):"Write notes on any topic")+
