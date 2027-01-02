@@ -1,8 +1,8 @@
 /* MBBS Study Hub offline worker. BUILD is stamped when the site is packaged. */
-const BUILD = "1798872332";
+const BUILD = "1798893082";
 const CACHE = "studyhub-" + BUILD;
-const SHARDS = ["q-anatomy.json?v=c50583b9", "q-biochem.json?v=04df19a4", "q-physiology.json?v=59f1440e", "q-other.json?v=a4f55d3c", "q-steeple.json?v=9fbb725f"];
-const CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "viva-data.js?v=f9649669"];
+const SHARDS = ["q-anatomy.json?v=0914e83b", "q-biochem.json?v=04df19a4", "q-physiology.json?v=61839277", "q-other.json?v=7e597ef4", "q-steeple.json?v=9fbb725f"];
+const CORE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "viva-data.js?v=27623f96"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
